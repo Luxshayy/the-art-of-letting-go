@@ -1,0 +1,72 @@
+/* ---------- Tablet & narrow laptops ---------- */
+@media (max-width: 900px) {
+  .portals { gap: 12px; }
+  .portal, body[data-state="selection"] .portal { --pw: clamp(118px, 17vw, 170px); }
+}
+
+/* ---------- Phones (portrait) ---------- */
+@media (max-width: 640px) {
+  #home { height: 58%; padding-top: calc(var(--safe-t) + 70px); }
+  .title { font-size: clamp(2.5rem, 12.5vw, 3.6rem); line-height: 1.02; }
+  .title-word:nth-child(3) { font-size: .66em; }
+  .tagline { margin: .9rem 0 1.8rem; }
+
+  /* Portals become a swipeable row of windows */
+  #selection { padding: 0 0 calc(var(--safe-b) + 18px); width: 100%; }
+  .selection-title { margin-bottom: 1.1rem; padding: 0 20px; text-align: center; }
+  .portals {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding: 18px 20vw 8px;
+    gap: 14px;
+    touch-action: pan-x;
+    -webkit-overflow-scrolling: touch;
+    align-items: flex-end;
+  }
+  .portals::-webkit-scrollbar { display: none; }
+  .portal { flex: 0 0 auto; scroll-snap-align: center; --pw: 32vw; }
+  body[data-state="selection"] .portal { --pw: 58vw; }
+  body[data-state="selection"] #home { transform: translateY(-30vh); opacity: 0; }
+  body[data-state="selection"] #selection { top: 0; display: grid; align-content: center; }
+  .portal-btn:hover { transform: none; }
+  body[data-state="selection"] .portal-desc { max-height: 6em; }
+
+  .world-plate { left: calc(var(--safe-l) + 20px); bottom: calc(var(--safe-b) + 86px); right: 20px; max-width: none; }
+  .world-name { font-size: var(--fs-lg); }
+  .world-tagline { font-size: 1rem; }
+  .world-hint { top: calc(var(--safe-t) + 74px); font-size: var(--fs-xs); }
+  .begin-btn { left: 20px; right: 20px; bottom: calc(var(--safe-b) + 20px); text-align: center; }
+
+  #writing { padding: 12px 12px calc(var(--safe-b) + 12px); place-items: end stretch; }
+  .writing-card { padding: 20px 18px 16px; border-radius: 24px; }
+  .writing-actions { justify-content: stretch; }
+  .writing-actions > * { flex: 1 1 auto; }
+  .writing-actions [data-writing="cancel"] { margin-right: 0; flex-basis: 100%; order: 3; background: none; border-color: transparent; }
+  .writing-actions [data-writing="release"] { order: 1; }
+  .writing-actions [data-writing="silent"] { order: 2; }
+  textarea { font-size: 1.15rem; min-height: 6rem; }
+
+  .farewell-actions { flex-direction: column; width: min(320px, 100%); }
+}
+
+/* ---------- Short landscape phones ---------- */
+@media (max-height: 520px) and (orientation: landscape) {
+  #home { height: 100%; padding-top: calc(var(--safe-t) + 20px); }
+  /* no room for previews beside the title: they appear on the next screen instead */
+  body[data-state="home"] #selection { visibility: hidden; opacity: 0; pointer-events: none; }
+  .title { font-size: clamp(2rem, 6vw, 3rem); }
+  .tagline { margin: .5rem 0 1rem; }
+  .ready-btn { min-height: 44px; padding: .45em 1.6em .5em; }
+  .portal, body[data-state="selection"] .portal { --pw: clamp(84px, 12vw, 130px); }
+  body[data-state="selection"] .portal-desc { display: none; }
+  .selection-title { margin-bottom: .8rem; }
+  .portal-name { font-size: .95rem; }
+  #writing { place-items: center; padding: 8px; }
+  .writing-card { gap: 8px; padding: 14px 18px; }
+  textarea { min-height: 4.2rem; }
+  .world-plate { bottom: calc(var(--safe-b) + 18px); }
+  .farewell-actions { flex-direction: row; }
+}
