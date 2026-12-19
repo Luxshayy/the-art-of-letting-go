@@ -9,7 +9,7 @@ import { WORLDS } from '../registry.js';
 import { createIsland } from './islands.js';
 import { damp } from '../../utils/AnimationUtils.js';
 
-const _p = new THREE.Vector3();
+const _p = new THREE.Vector3(), _q = new THREE.Vector3();
 
 export default class HomeScene extends BaseWorld {
   async build() {
@@ -134,8 +134,30 @@ export default class HomeScene extends BaseWorld {
     this.cam.setPose(this.homePose.pos, this.homePose.look);
   }
 
-  get homePose() { return this.portrait ? { pos: new THREE.Vector3(0, 14, 26), look: new THREE.Vector3(0, 28, -40) } : { pos: new THREE.Vector3(0, 11, 29), look: new THREE.Vector3(0, window.innerWidth / window.innerHeight > 1.95 ? 27 : 23, -40) }; }
+  get homePose() { return this.portrait ? this._portraitPose() : { pos: new THREE.Vector3(0, 11, 29), look: new THREE.Vector3(0, window.innerWidth / window.innerHeight > 1.95 ? 27 : 23, -40) }; }
   get selPose() { return { pos: new THREE.Vector3(0, 18.5, 16), look: new THREE.Vector3(0, 9, -40) }; }
+
+  /** On phones the heading's height varies with the screen: step back and tilt until both rows of islands fit below the button. */
+  _portraitPose() {
+    const fallback = { pos: new THREE.Vector3(0, 14, 26), look: new THREE.Vector3(0, 28, -40) };
+    const btn = document.querySelector('#ready')?.getBoundingClientRect();
+    if (!btn || !btn.height || !this.islands) return fallback;
+    const target = btn.bottom / window.innerHeight + 0.06;
+    const cam = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 1000);
+    const sy = v => -_p.copy(v).project(cam).y * 0.5 + 0.5;
+    for (let z = 26; z <= 46; z += 2) {
+      cam.position.set(0, 14, z);
+      for (let ly = 22; ly <= 46; ly += 0.5) {
+        cam.lookAt(0, ly, -40); cam.updateMatrixWorld();
+        const top = Math.min(...this.islands.slice(0, 3).map(i => sy(i.userData.base)));
+        if (top < target) continue;
+        const bottom = Math.max(...this.islands.slice(3).map(i => sy(_q.copy(i.userData.base).setY(i.userData.base.y - i.userData.R * 1.5))));
+        if (bottom <= 0.94) return { pos: cam.position.clone(), look: new THREE.Vector3(0, ly, -40) };
+        break;
+      }
+    }
+    return fallback;
+  }
 
   /** Place the islands so they frame well from the selection view, whatever the screen shape. */
   layout() {
@@ -166,7 +188,12 @@ export default class HomeScene extends BaseWorld {
     });
   }
 
-  onResize() { if (this.islands) this.layout(); }
+  onResize() {
+    if (!this.islands) return;
+    this.layout();
+    const st = this.ctx.app?.state;
+    if (st === 'home' || st === 'intro') { const hp = this.homePose; window.gsap.killTweensOf([this.cam.pos, this.cam.lookTarget]); this.cam.pos.copy(hp.pos); this.cam.lookTarget.copy(hp.look); }
+  }
 
   setHot(id) {
     if (this.hotId === id) return;
