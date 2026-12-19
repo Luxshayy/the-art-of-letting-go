@@ -10,18 +10,19 @@
 body[data-state="home"] #home,
 body[data-state="home"] #selection,
 body[data-state="selection"] #selection {
-  opacity: 1; visibility: visible; pointer-events: auto;
+  opacity: 1; visibility: visible;
   transition: opacity 1.4s var(--ease-soft), transform 1.6s var(--ease-out), visibility 0s;
 }
 
 #home {
   top: 0;
-  height: 64%;
+  height: 58%;
   display: grid;
   place-items: center;
-  padding: calc(var(--safe-t) + 64px) 24px 0;
+  padding: calc(var(--safe-t) + 56px) 24px 0;
 }
-body[data-state="selection"] #home { transform: translateY(-8vh); }
+body[data-state="selection"] #home { transform: translateY(-10vh); }
+#home .ready-btn { pointer-events: auto; }
 
 .home-heading { text-align: center; display: grid; justify-items: center; }
 
@@ -96,115 +97,100 @@ body.title-in .ready-btn { opacity: 1; transform: none; }
   70%, 100% { box-shadow: 0 0 0 18px rgba(242, 201, 138, 0); }
 }
 
-/* ---------- Selection / portals ---------- */
-#selection {
-  bottom: 0;
-  padding: 0 24px calc(var(--safe-b) + 28px);
-  display: grid;
-  justify-items: center;
-  transform: translateY(0);
-}
-body[data-state="home"] #selection { transition-delay: 0s; }
-body[data-state="home"] #selection .portals { opacity: 0; transform: translateY(24px); }
-body.title-in[data-state="home"] #selection .portals { opacity: .92; transform: none; transition: opacity 2s var(--ease-soft) 3s, transform 2.2s var(--ease-out) 3s; }
+/* ---------- Selection: labels hanging beneath the floating islands ---------- */
+#selection { inset: 0; }
 
 .selection-title {
+  position: absolute;
+  top: calc(var(--safe-t) + 92px); left: 0; right: 0;
+  text-align: center;
   font-family: var(--serif);
   font-weight: 300;
   font-style: italic;
-  font-size: clamp(1.5rem, 3vw, 2.4rem);
-  margin: 0 0 1.8rem;
+  font-size: clamp(1.6rem, 3.2vw, 2.6rem);
+  margin: 0;
+  padding: 0 24px;
   color: #F4EEF2;
-  text-shadow: 0 2px 24px rgba(19,21,41,.6);
+  text-shadow: 0 2px 30px rgba(19,21,41,.65);
   opacity: 0;
-  transform: translateY(12px);
-  transition: opacity 1.2s var(--ease-soft), transform 1.4s var(--ease-out);
-  height: 0; overflow: visible;
+  transform: translateY(14px);
+  filter: blur(6px);
+  transition: opacity 1.2s var(--ease-soft), transform 1.4s var(--ease-out), filter 1.4s var(--ease-soft);
 }
-body[data-state="selection"] .selection-title { opacity: 1; transform: none; transition-delay: .5s; height: auto; }
+body[data-state="selection"] .selection-title { opacity: 1; transform: none; filter: none; transition-delay: .9s; }
 
-.portals {
-  list-style: none; margin: 0; padding: 0;
-  display: flex; gap: clamp(12px, 1.6vw, 26px);
-  align-items: flex-end;
-  transition: opacity 1.2s var(--ease-soft), transform 1.6s var(--ease-out);
-}
+.portals { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; }
 
 .portal {
-  --pw: clamp(120px, 12vw, 176px);
-  width: var(--pw);
-  transition: width 1.4s var(--ease-out), transform 1.4s var(--ease-out);
+  position: absolute; left: 0; top: 0;
+  width: 0; height: 0;
+  will-change: transform;
+  opacity: 0; visibility: hidden;
+  transition: opacity .9s var(--ease-soft), visibility 0s linear .9s;
 }
-body[data-state="selection"] .portal { --pw: clamp(150px, 16vw, 230px); }
-body[data-state="selection"] .portal:nth-child(2) { transition-delay: .06s; }
-body[data-state="selection"] .portal:nth-child(3) { transition-delay: .12s; }
-body[data-state="selection"] .portal:nth-child(4) { transition-delay: .18s; }
-body[data-state="selection"] .portal:nth-child(5) { transition-delay: .24s; }
+body[data-state="selection"] .portal,
+body[data-state="home"] .portal.hot { opacity: 1; visibility: visible; transition: opacity 1.1s var(--ease-soft), visibility 0s; }
+body[data-state="selection"] .portal:nth-child(1) { transition-delay: 1.1s; }
+body[data-state="selection"] .portal:nth-child(2) { transition-delay: 1.25s; }
+body[data-state="selection"] .portal:nth-child(3) { transition-delay: 1.4s; }
+body[data-state="selection"] .portal:nth-child(4) { transition-delay: 1.55s; }
+body[data-state="selection"] .portal:nth-child(5) { transition-delay: 1.7s; }
+body[data-state="selection"] .portal.hot { transition-delay: 0s; }
 
 .portal-btn {
-  display: grid;
-  width: 100%;
+  position: absolute; left: 0; top: 0;
+  transform: translateX(-50%);
+  display: grid; justify-items: center;
+  gap: .3rem;
+  padding: 0 .8rem .6rem;
+  border-radius: 16px;
+  pointer-events: auto;
   text-align: center;
-  gap: .7rem;
-  border-radius: 999px 999px 20px 20px;
-  transition: transform .8s var(--ease-out);
+  white-space: nowrap;
 }
-.portal-btn:focus-visible { outline-offset: 8px; border-radius: 999px 999px 22px 22px; }
-.portal-window {
+body:not([data-state="selection"]) .portal-btn { pointer-events: none; }
+.portal-btn:focus-visible { outline-offset: 2px; }
+
+.portal-tether {
+  width: 1px; height: clamp(14px, 3vh, 30px);
+  background: linear-gradient(to bottom, transparent, var(--glow));
   position: relative;
-  aspect-ratio: 3 / 4.3;
-  border-radius: 999px 999px 18px 18px;
-  overflow: hidden;
-  border: 1px solid rgba(244, 238, 242, .22);
-  box-shadow:
-    0 0 0 4px rgba(19, 21, 41, .18),
-    0 30px 50px -28px rgba(0, 0, 0, .7),
-    0 0 40px -12px var(--portal-glow, rgba(242, 201, 138, .25));
-  transition: border-color .8s, box-shadow .8s var(--ease-out);
-  background: #1a1a33;
+  transition: height .8s var(--ease-out);
 }
-.portal-window canvas {
-  position: absolute; inset: -6%;
-  width: 112%; height: 112%;
-  transform: translate3d(var(--px, 0px), var(--py, 0px), 0) scale(1);
-  transition: transform 1.2s var(--ease-out);
+.portal-tether::after {
+  content: ""; position: absolute; left: 50%; bottom: -3px;
+  width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 10px 3px var(--glow);
+  transition: transform .6s var(--ease-out);
 }
-.portal-window::after {
-  content: ""; position: absolute; inset: 0; border-radius: inherit;
-  background: linear-gradient(180deg, rgba(255,255,255,.08), transparent 30%, transparent 70%, rgba(19,21,41,.35));
-  pointer-events: none;
-}
-.portal-btn:hover .portal-window,
-.portal-btn:focus-visible .portal-window {
-  border-color: rgba(244, 238, 242, .55);
-  box-shadow:
-    0 0 0 4px rgba(19, 21, 41, .18),
-    0 40px 60px -28px rgba(0, 0, 0, .75),
-    0 0 70px -6px var(--portal-glow, rgba(242, 201, 138, .45));
-}
-.portal-btn:hover { transform: translateY(-8px); }
-.portal-btn:hover canvas { transform: translate3d(var(--px, 0px), var(--py, 0px), 0) scale(1.04); }
-.portal-btn.chosen { transform: translateY(-14px) scale(1.04); }
-.portal-btn.chosen .portal-window { border-color: rgba(244,238,242,.85); }
+.portal.hot .portal-tether { height: clamp(20px, 4.5vh, 44px); }
+.portal.hot .portal-tether::after { transform: scale(1.5); }
 
 .portal-name {
   font-family: var(--serif);
   font-weight: 400;
-  font-size: clamp(1.05rem, 1.35vw, 1.3rem);
+  font-size: clamp(1.05rem, 1.45vw, 1.4rem);
   line-height: 1.15;
+  margin-top: .35rem;
   color: #F4EEF2;
-  text-shadow: 0 1px 14px rgba(19,21,41,.8);
+  text-shadow: 0 1px 16px rgba(19,21,41,.9), 0 0 24px rgba(19,21,41,.6);
+  transition: color .6s, text-shadow .6s;
 }
+.portal.hot .portal-name { color: #fff; text-shadow: 0 1px 16px rgba(19,21,41,.9), 0 0 28px var(--glow); }
+
 .portal-desc {
+  white-space: normal;
+  width: 21ch;
   font-size: var(--fs-xs);
+  line-height: 1.45;
   color: var(--text-dim);
-  line-height: 1.4;
-  max-height: 0; opacity: 0; overflow: hidden;
-  transition: max-height 1.2s var(--ease-out), opacity 1s var(--ease-soft);
-  text-shadow: 0 1px 10px rgba(19,21,41,.9);
+  text-shadow: 0 1px 12px rgba(19,21,41,.95);
+  opacity: 0; transform: translateY(-4px);
+  max-height: 0;
+  transition: opacity .7s var(--ease-soft), transform .8s var(--ease-out), max-height .8s var(--ease-out);
 }
-body[data-state="selection"] .portal-desc { max-height: 4.5em; opacity: 1; transition-delay: .6s; }
-.portal-text { display: grid; gap: .3rem; }
+body[data-state="selection"] .portal.hot .portal-desc { opacity: 1; transform: none; max-height: 5em; }
 
 /* ---------- Intro ---------- */
 #intro {

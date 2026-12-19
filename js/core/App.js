@@ -118,6 +118,7 @@ export class App {
     if (!meta) return;
     this.audio.unlock();
     this.audio.sfx('swell', { notes: [55, 62, 67, 71], dur: 5 });
+    if (this.state === 'home' || this.state === 'selection') this.home?.focusIsland?.(id);
     this.setState('loading');
     this.ui.hideFarewell();
     const ok = await this.worlds.swap(id, { label: meta.entering });

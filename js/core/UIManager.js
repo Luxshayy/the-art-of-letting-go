@@ -1,6 +1,5 @@
 // All DOM: portals, HUD, menu, writing panel, farewell, veil, toast.
 import { WORLDS } from '../worlds/registry.js';
-import { paintPreview } from '../utils/previews.js';
 import { wait } from '../utils/AnimationUtils.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -24,19 +23,19 @@ export class UIManager {
   }
 
   _buildPortals() {
+    // Labels that float beneath each island in the home scene (positioned every frame by HomeScene).
     const frag = document.createDocumentFragment();
     for (const w of WORLDS) {
       const li = document.createElement('li');
       li.className = 'portal';
+      li.dataset.world = w.id;
+      li.style.setProperty('--glow', w.glow);
       li.innerHTML = `
         <button class="portal-btn" type="button" data-world="${w.id}" aria-label="Enter ${w.name}. ${w.description}">
-          <span class="portal-window" style="--portal-glow:${w.glow}"><canvas aria-hidden="true"></canvas></span>
-          <span class="portal-text">
-            <span class="portal-name">${w.name}</span>
-            <span class="portal-desc">${w.description}</span>
-          </span>
+          <span class="portal-tether" aria-hidden="true"></span>
+          <span class="portal-name">${w.name}</span>
+          <span class="portal-desc">${w.description}</span>
         </button>`;
-      paintPreview(li.querySelector('canvas'), w.id);
       frag.appendChild(li);
     }
     this.el.portals.appendChild(frag);
@@ -47,23 +46,13 @@ export class UIManager {
     el.ready.addEventListener('click', () => app.openSelection());
     el.portals.addEventListener('click', e => {
       const b = e.target.closest('.portal-btn');
-      if (!b) return;
-      b.classList.add('chosen');
-      setTimeout(() => b.classList.remove('chosen'), 2400);
-      app.enterWorld(b.dataset.world);
+      if (b) app.enterWorld(b.dataset.world);
     });
-    // subtle parallax inside portal windows
-    el.portals.addEventListener('pointermove', e => {
-      const b = e.target.closest('.portal-btn'); if (!b || e.pointerType !== 'mouse') return;
-      const r = b.getBoundingClientRect();
-      const nx = (e.clientX - r.left) / r.width - 0.5, ny = (e.clientY - r.top) / r.height - 0.5;
-      const c = b.querySelector('.portal-window');
-      c.style.setProperty('--px', `${-nx * 10}px`); c.style.setProperty('--py', `${-ny * 10}px`);
-    });
-    el.portals.addEventListener('pointerout', e => {
-      const b = e.target.closest('.portal-btn'); if (!b) return;
-      const c = b.querySelector('.portal-window'); c.style.setProperty('--px', '0px'); c.style.setProperty('--py', '0px');
-    });
+    const hot = id => app.home?.setHot?.(id);
+    el.portals.addEventListener('pointerover', e => { const b = e.target.closest('.portal-btn'); if (b) hot(b.dataset.world); });
+    el.portals.addEventListener('pointerout', e => { const b = e.target.closest('.portal-btn'); if (b && !b.contains(e.relatedTarget)) hot(null); });
+    el.portals.addEventListener('focusin', e => { const b = e.target.closest('.portal-btn'); if (b) hot(b.dataset.world); });
+    el.portals.addEventListener('focusout', () => hot(null));
 
     el.hudHome.addEventListener('click', () => app.goHome());
     el.hudWorlds.addEventListener('click', () => app.goSelection());

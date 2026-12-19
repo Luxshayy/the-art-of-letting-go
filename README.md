@@ -68,7 +68,7 @@ js/worlds/registry.js   world list: names, questions, farewells, lazy loaders
 js/worlds/<world>/      one folder per world, each a BaseWorld subclass
 js/effects/             sky, ridges, motes, grass, trees, text canvas, release effects
 js/audio/soundscapes.js procedural ambience recipes per world
-js/utils/               math, noise, device detection, geometry, painted previews
+js/utils/               math, noise, device detection, geometry
 vendor/                 three.js r187 (plus postprocessing addons) and GSAP
 assets/fonts/           Cormorant Garamond and Jost (woff2)
 serve.py                no-cache local server
@@ -78,7 +78,7 @@ serve.py                no-cache local server
 
 1. Create `js/worlds/my-world/MyWorld.js` exporting a default class that extends `BaseWorld`. Implement `build()`, `enter()`, `update(dt)`, `onTap`/`onHover`, `focusInteraction()`, `unfocusInteraction()`, `release(text)` and `afterFarewell()`.
 2. Add an entry to `js/worlds/registry.js`: id, name, tagline, question, farewell, labels, and `load: () => import('./my-world/MyWorld.js')`.
-3. Add a soundscape recipe in `js/audio/soundscapes.js`, a theme block in `css/worlds.css` (`body[data-world="my-world"]`), and a preview painter in `js/utils/previews.js`.
+3. Add a soundscape recipe in `js/audio/soundscapes.js`, a theme block in `css/worlds.css` (`body[data-world="my-world"]`), and an island builder in `js/worlds/home/islands.js` (the entrance shows every world as a floating island).
 
 ## Performance
 
@@ -96,6 +96,6 @@ All sound is synthesized live with the Web Audio API: ambient beds, birds, crick
 - **three.js:** MIT (`vendor/three/LICENSE`)
 - **GSAP:** standard no-charge GreenSock license (free for commercial and non-commercial use)
 - **Cormorant Garamond and Jost:** SIL Open Font License 1.1 (`assets/fonts/OFL-*.txt`)
-- All other visuals (textures, previews, models) are generated in code.
+- All other visuals (textures, islands, models) are generated in code.
 
 This project is a reflective experience, not therapy or medical care.

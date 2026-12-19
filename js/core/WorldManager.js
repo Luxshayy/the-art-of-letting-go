@@ -11,7 +11,7 @@ export class WorldManager {
 
   context(meta) {
     const a = this.app;
-    return { renderer: a.scenes.renderer, audio: a.audio, quality: a.device.quality, reducedMotion: a.reducedMotion, ui: a.ui, meta, device: a.device, begin: () => a.openWriting() };
+    return { app: a, renderer: a.scenes.renderer, audio: a.audio, quality: a.device.quality, reducedMotion: a.reducedMotion, ui: a.ui, meta, device: a.device, begin: () => a.openWriting() };
   }
 
   /** Swap to a new world behind the veil. kind: 'home' or a world id. */
